@@ -1,0 +1,18 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE users(id INTEGER PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN('customer','supplier','admin')),created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE suppliers(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),name TEXT NOT NULL,phone TEXT,verified INTEGER DEFAULT 0,is_sample INTEGER DEFAULT 0,rating REAL DEFAULT 0);
+CREATE TABLE supplier_addresses(id INTEGER PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(id),address TEXT NOT NULL,city TEXT,lat REAL,lng REAL);
+CREATE TABLE categories(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,module TEXT);
+CREATE TABLE products(id INTEGER PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(id),category_id INTEGER REFERENCES categories(id),name TEXT NOT NULL,description TEXT,price REAL NOT NULL,delivery_charge REAL DEFAULT 0,in_stock INTEGER DEFAULT 1,image_url TEXT);
+CREATE TABLE services(id INTEGER PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(id),category_id INTEGER REFERENCES categories(id),name TEXT NOT NULL,price_from REAL,available INTEGER DEFAULT 1);
+CREATE TABLE projects(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),module TEXT NOT NULL,type TEXT NOT NULL,location TEXT,budget REAL,details TEXT);
+CREATE TABLE project_requirements(id INTEGER PRIMARY KEY,project_id INTEGER NOT NULL REFERENCES projects(id),category TEXT,item TEXT,est_cost REAL,done INTEGER DEFAULT 0);
+CREATE TABLE quotations(id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL REFERENCES users(id),supplier_id INTEGER NOT NULL REFERENCES suppliers(id),project_id INTEGER REFERENCES projects(id),notes TEXT,status TEXT DEFAULT 'Pending' CHECK(status IN('Pending','Received','Accepted','Rejected','Expired')),quoted_total REAL,valid_until TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE quotation_items(id INTEGER PRIMARY KEY,quotation_id INTEGER NOT NULL REFERENCES quotations(id),product_id INTEGER REFERENCES products(id),description TEXT,quantity INTEGER NOT NULL,unit_price REAL);
+CREATE TABLE orders(id INTEGER PRIMARY KEY,customer_id INTEGER NOT NULL REFERENCES users(id),supplier_id INTEGER NOT NULL REFERENCES suppliers(id),project_id INTEGER REFERENCES projects(id),fulfilment TEXT DEFAULT 'Delivery',total REAL NOT NULL,payment_status TEXT DEFAULT 'Pending',status TEXT DEFAULT 'Order Placed',expected_date TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE order_items(id INTEGER PRIMARY KEY,order_id INTEGER NOT NULL REFERENCES orders(id),product_id INTEGER REFERENCES products(id),name TEXT,quantity INTEGER NOT NULL,unit_price REAL NOT NULL);
+CREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER NOT NULL REFERENCES orders(id),razorpay_order_id TEXT,razorpay_payment_id TEXT,amount REAL,status TEXT DEFAULT 'Created',verified_at TEXT);
+CREATE TABLE bookings(id INTEGER PRIMARY KEY,order_id INTEGER REFERENCES orders(id),service_id INTEGER REFERENCES services(id),booking_date TEXT,status TEXT DEFAULT 'Scheduled');
+CREATE TABLE reviews(id INTEGER PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(id),user_id INTEGER NOT NULL REFERENCES users(id),rating INTEGER CHECK(rating BETWEEN 1 AND 5),comment TEXT);
+CREATE TABLE notifications(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),message TEXT,is_read INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE cart_items(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),product_id INTEGER NOT NULL REFERENCES products(id),quantity INTEGER DEFAULT 1,UNIQUE(user_id,product_id));
