@@ -93,11 +93,4 @@ Checkout prices come from the database, never from the browser. There is no admi
 4. Street-level Leaflet map for every view.
 5. Real supplier onboarding with address lookup.
 
-## Team
 
-- Member 1: front end
-- Member 2: backend and database
-
-## Repository
-
-https://github.com/YOUR-USERNAME/YOUR-REPO
